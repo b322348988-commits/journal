@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>כל יום בצבע</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d1b18;--mute:#6f6a62;--line:#e4dfd5}
+@media (prefers-color-scheme:dark){:root{--bg:#161512;--card:#22201c;--ink:#f3efe7;--mute:#a9a296;--line:#36332d}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);max-width:440px;margin:auto;padding:16px}
+button,input,textarea{font:inherit;color:inherit}
+input,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:4px;font-size:16px}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+small,label{color:var(--mute);font-size:13px}
+label{display:block;margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px;text-align:center}
+.day{aspect-ratio:1;padding:0;font-size:14px;position:relative}
+.day.today{outline:2px solid var(--ink);outline-offset:1px}
+.day.star::after{content:"⭐";position:absolute;top:-6px;left:-4px;font-size:13px}
+.day.star{transform:rotate(-5deg);box-shadow:0 3px 8px #0004}
+progress{width:100%;height:14px;margin:8px 0;accent-color:#2e9e5b}
+.legend{display:flex;flex-wrap:wrap;gap:8px;font-size:12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-inline-end:4px;vertical-align:-2px}
+.save{background:var(--ink);color:var(--bg);flex:1}
+nav{display:flex;gap:6px;margin-top:12px}nav button{flex:1}nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+[hidden]{display:none!important}
+select{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:4px;font-size:16px}
+.step{border-top:1px solid var(--line);padding:8px 0;font-size:14px}
+</style>
+</head>
+<body>
+<h1>כל יום בצבע</h1>
+<small>צובעים כל יום ומתקדמים ליעד</small>
+
+<nav><button data-tab="biz">העסקים שלי</button><button data-tab="diary">יומן</button><button data-tab="dream">המטרה שלי</button><button data-tab="friends">חברים</button></nav>
+
+<div id="tab-biz" hidden>
+<section class="card"><b>הוספת עסק</b>
+  <label>שם העסק<input id="bname" placeholder="למשל: משלוחים"></label>
+  <label>איך הוא מקדם אותי?<textarea id="bwhy" rows="2"></textarea></label>
+  <button class="save" id="badd" style="margin-top:10px;width:100%">הוספה</button>
+</section>
+<section class="card"><b>העסקים שלי</b><div id="blist"></div></section>
+</div>
+
+<div id="tab-dream" hidden>
+<section class="card"><b>המטרה הגדולה</b>
+  <label>מה המטרה?<input id="dname" placeholder="למשל: לפתוח חנות"></label>
+  <progress id="dbar" max="100" value="0"></progress><small id="dsum"></small>
+</section>
+<section class="card"><b>צעדים קטנים של כסף</b><div id="mlist"></div>
+  <label>הצעד<input id="mname" placeholder="למשל: לקנות ציוד"></label>
+  <label>כמה כסף צריך? (₪)<input id="mcost" type="number" inputmode="numeric" min="1"></label>
+  <button class="save" id="madd" style="margin-top:10px;width:100%">הוספת צעד</button>
+</section>
+</div>
+
+<div id="tab-friends" hidden>
+<section class="card" id="auth"><b>כניסה לחשבון</b>
+  <label>אימייל<input id="email" type="email" autocomplete="email" dir="ltr"></label>
+  <label>סיסמה (לפחות 6 תווים)<input id="pass" type="password" autocomplete="current-password" dir="ltr"></label>
+  <div class="row" style="margin-top:10px"><button class="save" id="login">כניסה</button><button id="signup">הרשמה</button></div>
+</section>
+<section class="card" id="nameBox" hidden><b>איך לקרוא לך?</b>
+  <label>השם שהחברים יראו<input id="uname" maxlength="30"></label>
+  <button class="save" id="saveName" style="margin-top:10px;width:100%">המשך</button>
+</section>
+<div id="social" hidden>
+<section class="card"><b>קוד ההזמנה שלי</b><div class="row"><code id="mycode" dir="ltr"></code><button id="copy">העתקה</button></div>
+  <label>קוד של חבר<input id="fcode" dir="ltr" autocapitalize="off"></label>
+  <button class="save" id="addf" style="margin-top:10px;width:100%">שליחת בקשה</button>
+</section>
+<section class="card"><b>בקשות שמחכות לאישור</b><div id="pending"></div></section>
+<section class="card"><b>דירוג החודש</b><div id="rank"></div></section>
+<section class="card"><b>🏆 המובילים בכל האפליקציה</b>
+  <label><input type="checkbox" id="pub" style="width:auto;margin-inline-end:6px">להציג את השם והאחוז שלי לכל המשתמשים</label>
+  <div id="top"></div>
+</section>
+<button id="logout" style="margin-top:12px">יציאה</button>
+</div>
+<p><small id="fmsg" role="status"></small></p>
+</div>
+
+<div id="tab-diary">
+<section class="card">
+  <div class="row"><b id="total"></b><small id="pct"></small></div>
+  <progress id="bar" max="100" value="0"></progress>
+  <small id="left"></small>
+  <label>היעד החודשי (₪)<input id="goal" type="number" inputmode="numeric" min="1"></label>
+</section>
+
+<section class="card">
+  <div class="row"><button id="prev">הקודם</button><b id="month"></b><button id="next">הבא</button></div>
+  <div class="grid" id="cal"></div>
+</section>
+
+<section class="card">
+  <b id="sel"></b>
+  <label>כמה נכנס נטו לכיס? (₪)<input id="amount" type="number" inputmode="decimal" min="0"></label>
+  <label>מאיזה עסק?<select id="source"></select></label>
+  <label>כמה מזה שמרתי למטרה? (₪)<input id="saved" type="number" inputmode="decimal" min="0"></label>
+  <div class="row" style="margin-top:10px"><button class="save" id="save">שמירה</button><button id="del">מחיקה</button></div>
+  <small id="msg" role="status"></small>
+</section>
+
+<section class="card"><b>מקרא צבעים</b><div class="legend" id="legend" style="margin-top:8px"></div></section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const LEVELS=[[1500,'#ffd60a','#000','1500+'],[1000,'#2e9e5b','#fff','1000–1499'],[600,'#2563eb','#fff','600–999'],[400,'#7c3aed','#fff','400–599'],[200,'#f97316','#000','200–399'],[0.01,'#f9a8d4','#000','1–199'],[0,'#dc2626','#fff','0']];
+const level=a=>LEVELS.find(l=>a>=l[0]);
+const $=id=>document.getElementById(id);
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let data={days:{},goal:10000};
+try{data=Object.assign(data,JSON.parse(localStorage.getItem('journal')||'{}'))}catch(e){}
+data.biz=data.biz||[];data.dream=data.dream||{name:'',steps:[]};
+let selected=new Date(), view=new Date(selected.getFullYear(),selected.getMonth(),1);
+const money=n=>n.toLocaleString('he-IL')+' ₪';
+function persist(){try{localStorage.setItem('journal',JSON.stringify(data));return true}catch(e){return false}}
+function summary(){
+  const p=key(view).slice(0,7);
+  const list=Object.entries(data.days).filter(([k])=>k.startsWith(p)).sort();
+  const sum=list.reduce((s,[,v])=>s+v.amount,0), rest=Math.max(0,data.goal-sum);
+  const now=new Date(), cur=key(now).slice(0,7);
+  const last=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
+  let days=p===cur?last-now.getDate()+(data.days[key(now)]?0:1):p>cur?last:0;
+  $('total').textContent=money(sum)+' מתוך '+money(data.goal);
+  $('pct').textContent=Math.round(sum/data.goal*100)+'%';
+  $('bar').value=Math.min(100,sum/data.goal*100);
+  $('left').textContent=!rest?'הגעת ליעד! 🎉':days?'חסרים '+money(rest)+', בערך '+money(Math.ceil(rest/days))+' ביום עד סוף החודש':'חסרים '+money(rest);
+}
+function calendar(){
+  $('month').textContent=view.toLocaleDateString('he-IL',{month:'long',year:'numeric'});
+  const c=$('cal');c.textContent='';
+  'א ב ג ד ה ו ש'.split(' ').forEach(n=>{const s=document.createElement('small');s.textContent=n;c.append(s)});
+  for(let i=0;i<view.getDay();i++)c.append(document.createElement('span'));
+  const last=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
+  for(let n=1;n<=last;n++){
+    const d=new Date(view.getFullYear(),view.getMonth(),n),k=key(d),e=data.days[k],b=document.createElement('button');
+    b.className='day';b.textContent=n;
+    if(e){const l=level(e.amount);b.style.background=l[1];b.style.color=l[2];if(e.amount>=1500)b.classList.add('star')}
+    if(k===key(selected))b.classList.add('today');
+    b.setAttribute('aria-label',n+(e?', '+money(e.amount):''));
+    b.onclick=()=>{selected=d;render()};
+    c.append(b);
+  }
+}
+function form(){
+  const e=data.days[key(selected)]||{};
+  $('sel').textContent=selected.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
+  $('amount').value=e.amount??'';fillSources(e.source||'');$('saved').value=e.saved||'';$('msg').textContent='';
+}
+function render(){calendar();form();summary();lists();$('goal').value=data.goal}
+function move(n){view=new Date(view.getFullYear(),view.getMonth()+n,1);selected=new Date(view);render()}
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+$('goal').onchange=e=>{const g=Number(e.target.value);if(g>0){data.goal=g;persist()}render()};
+$('save').onclick=()=>{
+  const raw=$('amount').value,a=Number(raw);
+  if(raw===''||!(a>=0)){$('msg').textContent='צריך לרשום סכום (אפשר גם 0)';return}
+  const sv=Number($('saved').value);
+  if(!(sv>=0&&sv<=a)){$('msg').textContent='הסכום ששמרת לא יכול להיות יותר ממה שנכנס';return}
+  data.days[key(selected)]={amount:a,saved:sv,source:$('source').value};
+  const ok=persist();render();$('msg').textContent=ok?'נשמר ✓':'לא ניתן לשמור בדפדפן הזה';
+};
+$('del').onclick=()=>{delete data.days[key(selected)];persist();render()};
+$('legend').innerHTML=LEVELS.slice().reverse().map(l=>'<span><i style="background:'+l[1]+'"></i>'+l[3]+(l[0]===1500?' ⭐':'')+'</span>').join('');
+function fillSources(cur){
+  const s=$('source');s.textContent='';
+  const names=data.biz.map(b=>b.name);if(cur&&!names.includes(cur))names.push(cur);
+  ['',...names].forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n||'אחר';s.append(o)});
+  s.value=cur;
+}
+function item(box,title,sub,onDelete){
+  const d=document.createElement('div');d.className='step row';
+  const t=document.createElement('div'),b=document.createElement('b'),s=document.createElement('div'),x=document.createElement('button');
+  b.textContent=title;s.textContent=sub;x.textContent='הסרה';x.onclick=onDelete;
+  t.append(b);t.append(s);d.append(t);d.append(x);box.append(d);
+}
+function lists(){
+  const days=Object.values(data.days),bl=$('blist');bl.textContent='';
+  const all=days.reduce((s,v)=>s+v.amount,0);
+  data.biz.forEach((b,i)=>{
+    const sum=days.filter(v=>v.source===b.name).reduce((s,v)=>s+v.amount,0);
+    item(bl,b.name,(b.why?b.why+' · ':'')+'הכניס '+money(sum)+(all?' ('+Math.round(sum/all*100)+'%)':''),()=>{data.biz.splice(i,1);persist();render()});
+  });
+  if(!data.biz.length)bl.innerHTML='<small>עדיין אין עסקים. מוסיפים את הראשון למעלה.</small>';
+  const saved=days.reduce((s,v)=>s+(v.saved||0),0),ml=$('mlist');ml.textContent='';
+  let pool=saved,need=0;
+  data.dream.steps.forEach((m,i)=>{
+    const got=Math.min(pool,m.cost);pool-=got;need+=m.cost;
+    item(ml,(got>=m.cost?'✅ ':(i+1)+'. ')+m.name,money(got)+' מתוך '+money(m.cost),()=>{data.dream.steps.splice(i,1);persist();render()});
+  });
+  $('dname').value=data.dream.name;
+  $('dbar').value=need?Math.min(100,saved/need*100):0;
+  $('dsum').textContent='נשמרו למטרה '+money(saved)+(need?' מתוך '+money(need):'');
+}
+const URL_='https://ghhpczdjglyaoxbjvyaz.supabase.co', KEY='sb_publishable_28eELeJsvSandsXcGAOwFg_q3EukSVm';
+const db=window.supabase?window.supabase.createClient(URL_,KEY):null;
+let me=null;
+const say=t=>$('fmsg').textContent=t;
+function myPct(){
+  const p=key(new Date()).slice(0,7);
+  const sum=Object.entries(data.days).filter(([k])=>k.startsWith(p)).reduce((s,[,v])=>s+v.amount,0);
+  return {month:p,pct:Math.min(1000,Math.max(0,Math.round(sum/data.goal*100)))};
+}
+function row(box,text,pct,label,fn){
+  const d=document.createElement('div'),r=document.createElement('div'),t=document.createElement('b');
+  d.className='step';r.className='row';t.textContent=text;r.append(t);
+  if(label){const x=document.createElement('button');x.textContent=label;x.onclick=fn;r.append(x)}
+  d.append(r);
+  if(pct!==null){const bar=document.createElement('progress');bar.max=100;bar.value=Math.min(100,pct);d.append(bar)}
+  box.append(d);
+}
+async function run(q){const {data:d,error}=await q;if(error)throw error;return d}
+async function safe(fn){try{await fn()}catch(e){say('משהו לא עבד: '+e.message)}}
+function show(a,n,s){$('auth').hidden=!a;$('nameBox').hidden=!n;$('social').hidden=!s}
+async function friends(){
+  if(!db){say('אין חיבור לשרת. בדוק את האינטרנט ורענן.');return}
+  await safe(async()=>{
+    const {session}=await run(db.auth.getSession());
+    if(!session){me=null;show(1,0,0);return}
+    const uid=session.user.id;
+    me=await run(db.from('profiles').select('id,name,code,is_public').eq('id',uid).maybeSingle());
+    if(!me){show(0,1,0);return}
+    show(0,0,1);$('mycode').textContent=me.code;
+    await run(db.from('profiles').update(myPct()).eq('id',uid));
+    const [pend,board]=await Promise.all([run(db.rpc('pending_requests')),run(db.rpc('leaderboard',{p_month:myPct().month}))]);
+    $('pub').checked=me.is_public;
+    const top=await run(db.rpc('top_players',{p_month:myPct().month})),tb=$('top');tb.textContent='';
+    top.forEach((f,i)=>row(tb,(['🥇','🥈','🥉'][i]||(i+1)+'.')+' '+f.name+' · '+f.pct+'%',f.pct));
+    if(!top.length)tb.textContent='עדיין אין משתתפים החודש';
+    const pb=$('pending');pb.textContent='';
+    pend.forEach(f=>row(pb,f.name,null,'אישור',()=>safe(async()=>{await run(db.rpc('accept_friend',{p_from:f.id}));await friends()})));
+    if(!pend.length)pb.textContent='אין בקשות חדשות';
+    const box=$('rank');box.textContent='';
+    board.forEach((f,i)=>row(box,(['🥇','🥈','🥉'][i]||(i+1)+'.')+' '+f.name+(f.id===uid?' (אני)':'')+' · '+f.pct+'%',f.pct,f.id===uid?'':'הסרה',
+      ()=>safe(async()=>{await run(db.from('friendships').delete().or('requester.eq.'+f.id+',addressee.eq.'+f.id));await friends()})));
+  });
+}
+const creds=()=>({email:$('email').value.trim(),password:$('pass').value});
+$('login').onclick=()=>safe(async()=>{say('');await run(db.auth.signInWithPassword(creds()));await friends()});
+$('signup').onclick=()=>safe(async()=>{
+  const r=await run(db.auth.signUp({...creds(),options:{emailRedirectTo:location.href.split('#')[0]}}));
+  say(r.session?'':'שלחנו מייל אימות. לוחצים על הקישור ואז חוזרים ונכנסים.');await friends();
+});
+$('saveName').onclick=()=>safe(async()=>{
+  const name=$('uname').value.trim();if(!name){say('צריך לכתוב שם');return}
+  const {session}=await run(db.auth.getSession());
+  await run(db.from('profiles').insert({id:session.user.id,name,...myPct()}));say('');await friends();
+});
+$('addf').onclick=()=>safe(async()=>{
+  const c=$('fcode').value.trim().toLowerCase();if(!c)return;
+  await run(db.rpc('add_friend',{p_code:c}));$('fcode').value='';say('אם הקוד נכון, הבקשה נשלחה ומחכה לאישור.');
+});
+$('copy').onclick=()=>navigator.clipboard.writeText(me.code).then(()=>say('הקוד הועתק'),()=>say('אפשר לסמן ולהעתיק ידנית'));
+$('pub').onchange=e=>safe(async()=>{await run(db.from('profiles').update({is_public:e.target.checked}).eq('id',me.id));await friends()});
+$('logout').onclick=()=>safe(async()=>{await db.auth.signOut();say('');await friends()});
+function tab(n){
+  ['biz','diary','dream','friends'].forEach(t=>$('tab-'+t).hidden=t!==n);
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===n));
+  render();
+  if(n==='friends')friends();
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+$('badd').onclick=()=>{
+  const n=$('bname').value.trim();if(!n||data.biz.some(b=>b.name===n))return;
+  data.biz.push({name:n,why:$('bwhy').value.trim()});$('bname').value=$('bwhy').value='';persist();render();
+};
+$('dname').onchange=e=>{data.dream.name=e.target.value.trim();persist()};
+$('madd').onclick=()=>{
+  const n=$('mname').value.trim(),c=Number($('mcost').value);if(!n||!(c>0))return;
+  data.dream.steps.push({name:n,cost:c});$('mname').value=$('mcost').value='';persist();render();
+};
+tab(data.biz.length?'diary':'biz');
+</script>
+</body>
+</html>

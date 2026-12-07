@@ -35,6 +35,21 @@ select{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--l
 <h1>כל יום בצבע</h1>
 <small>צובעים כל יום ומתקדמים ליעד</small>
 
+<div id="gate" hidden>
+<section class="card" id="auth"><b>כניסה לחשבון</b>
+  <label>אימייל<input id="email" type="email" autocomplete="email" dir="ltr"></label>
+  <label>סיסמה (לפחות 6 תווים)<input id="pass" type="password" autocomplete="current-password" dir="ltr"></label>
+  <div class="row" style="margin-top:10px"><button class="save" id="login">כניסה</button><button id="signup">הרשמה</button></div>
+</section>
+<section class="card" id="nameBox" hidden><b>איך לקרוא לך?</b>
+  <label>השם שהחברים יראו<input id="uname" maxlength="30"></label>
+  <button class="save" id="saveName" style="margin-top:10px;width:100%">המשך</button>
+</section>
+<p><small id="gmsg" role="status"></small></p>
+</div>
+<p id="loading"><small>טוען…</small></p>
+
+<div id="app" hidden>
 <nav><button data-tab="biz">העסקים שלי</button><button data-tab="diary">יומן</button><button data-tab="dream">המטרה שלי</button><button data-tab="friends">חברים</button></nav>
 
 <div id="tab-biz" hidden>
@@ -59,15 +74,6 @@ select{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--l
 </div>
 
 <div id="tab-friends" hidden>
-<section class="card" id="auth"><b>כניסה לחשבון</b>
-  <label>אימייל<input id="email" type="email" autocomplete="email" dir="ltr"></label>
-  <label>סיסמה (לפחות 6 תווים)<input id="pass" type="password" autocomplete="current-password" dir="ltr"></label>
-  <div class="row" style="margin-top:10px"><button class="save" id="login">כניסה</button><button id="signup">הרשמה</button></div>
-</section>
-<section class="card" id="nameBox" hidden><b>איך לקרוא לך?</b>
-  <label>השם שהחברים יראו<input id="uname" maxlength="30"></label>
-  <button class="save" id="saveName" style="margin-top:10px;width:100%">המשך</button>
-</section>
 <div id="social" hidden>
 <section class="card"><b>קוד ההזמנה שלי</b><div class="row"><code id="mycode" dir="ltr"></code><button id="copy">העתקה</button></div>
   <label>קוד של חבר<input id="fcode" dir="ltr" autocapitalize="off"></label>
@@ -109,6 +115,7 @@ select{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--l
 <section class="card"><b>מקרא צבעים</b><div class="legend" id="legend" style="margin-top:8px"></div></section>
 </div>
 
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const LEVELS=[[1500,'#ffd60a','#000','1500+'],[1000,'#2e9e5b','#fff','1000–1499'],[600,'#2563eb','#fff','600–999'],[400,'#7c3aed','#fff','400–599'],[200,'#f97316','#000','200–399'],[0.01,'#f9a8d4','#000','1–199'],[0,'#dc2626','#fff','0']];
@@ -201,7 +208,9 @@ function lists(){
 const URL_='https://ghhpczdjglyaoxbjvyaz.supabase.co', KEY='sb_publishable_28eELeJsvSandsXcGAOwFg_q3EukSVm';
 const db=window.supabase?window.supabase.createClient(URL_,KEY):null;
 let me=null;
-const say=t=>$('fmsg').textContent=t;
+try{let v=localStorage.getItem('vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());localStorage.setItem('vid',v)}
+  if(db&&v.length>=8)db.rpc('log_visit',{p_visitor:v}).then(()=>{},()=>{})}catch(e){}
+const say=t=>{$('fmsg').textContent=t;$('gmsg').textContent=t};
 function myPct(){
   const p=key(new Date()).slice(0,7);
   const sum=Object.entries(data.days).filter(([k])=>k.startsWith(p)).reduce((s,[,v])=>s+v.amount,0);
@@ -216,10 +225,10 @@ function row(box,text,pct,label,fn){
   box.append(d);
 }
 async function run(q){const {data:d,error}=await q;if(error)throw error;return d}
-async function safe(fn){try{await fn()}catch(e){say('משהו לא עבד: '+e.message)}}
-function show(a,n,s){$('auth').hidden=!a;$('nameBox').hidden=!n;$('social').hidden=!s}
+async function safe(fn){try{await fn()}catch(e){if($('app').hidden)show(1,0,0);say('משהו לא עבד: '+e.message)}}
+function show(a,n,s){$('auth').hidden=!a;$('nameBox').hidden=!n;$('social').hidden=!s;$('gate').hidden=!!s;$('app').hidden=!s;$('loading').hidden=true}
 async function friends(){
-  if(!db){say('אין חיבור לשרת. בדוק את האינטרנט ורענן.');return}
+  if(!db){show(1,0,0);say('אין חיבור לשרת. בדוק את האינטרנט ורענן.');return}
   await safe(async()=>{
     const {session}=await run(db.auth.getSession());
     if(!session){me=null;show(1,0,0);return}
@@ -276,6 +285,8 @@ $('madd').onclick=()=>{
   data.dream.steps.push({name:n,cost:c});$('mname').value=$('mcost').value='';persist();render();
 };
 tab(data.biz.length?'diary':'biz');
+friends();
+if(db)db.auth.onAuthStateChange(()=>setTimeout(friends,0));
 </script>
 </body>
 </html>

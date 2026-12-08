@@ -5,29 +5,37 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>כל יום בצבע</title>
 <style>
-:root{--bg:#f6f4ef;--card:#fff;--ink:#1d1b18;--mute:#6f6a62;--line:#e4dfd5}
-@media (prefers-color-scheme:dark){:root{--bg:#161512;--card:#22201c;--ink:#f3efe7;--mute:#a9a296;--line:#36332d}}
+:root{--bg:#fdf2ff;--card:#fff;--ink:#2b2350;--mute:#7a73a0;--line:#ece8fb;--soft:#f3f0fd;--grad:linear-gradient(135deg,#7c3aed,#ec4899);color-scheme:light}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);max-width:440px;margin:auto;padding:16px}
+body{font-family:system-ui,sans-serif;background:linear-gradient(160deg,#fdf2ff 0%,#eef2ff 50%,#fff7ed 100%) fixed;color:var(--ink);max-width:440px;margin:auto;padding:16px;min-height:100vh}
+h1{font-size:30px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
 button,input,textarea{font:inherit;color:inherit}
-input,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:4px;font-size:16px}
-button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+input,textarea,select{width:100%;background:#faf8ff;color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:10px;margin-top:4px;font-size:16px}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#a78bfa}
+button{cursor:pointer;border:none;background:var(--soft);border-radius:999px;padding:9px 16px}
+.card{background:var(--card);border-radius:24px;padding:16px;margin-top:14px;box-shadow:0 6px 20px #7c3aed1a}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 small,label{color:var(--mute);font-size:13px}
 label{display:block;margin-top:10px}
-.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px;text-align:center}
-.day{aspect-ratio:1;padding:0;font-size:14px;position:relative}
-.day.today{outline:2px solid var(--ink);outline-offset:1px}
-.day.star::after{content:"⭐";position:absolute;top:-6px;left:-4px;font-size:13px}
-.day.star{transform:rotate(-5deg);box-shadow:0 3px 8px #0004}
-progress{width:100%;height:14px;margin:8px 0;accent-color:#2e9e5b}
+#ring{--p:0;width:96px;height:96px;flex:none;border-radius:50%;background:conic-gradient(#7c3aed,#ec4899 calc(var(--p)*1%),#efeafd 0);display:grid;place-items:center;position:relative}
+#ring::before{content:"";position:absolute;inset:10px;background:#fff;border-radius:50%}
+#ring span{position:relative;font-weight:800;font-size:19px}
+.streak{margin-top:6px;font-weight:700;color:#ea580c}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px;text-align:center}
+.day{aspect-ratio:1;border-radius:50%;padding:0;font-size:14px;position:relative;background:var(--soft)}
+.day.today{outline:3px solid #7c3aed;outline-offset:2px}
+.day.star::after{content:"⭐";position:absolute;top:-7px;left:-5px;font-size:13px}
+.day.star{box-shadow:0 3px 10px #0003}
+progress{-webkit-appearance:none;appearance:none;width:100%;height:12px;border:none;border-radius:99px;background:#efeafd;overflow:hidden;margin:8px 0}
+progress::-webkit-progress-bar{background:#efeafd;border-radius:99px}
+progress::-webkit-progress-value{background:var(--grad);border-radius:99px}
+progress::-moz-progress-bar{background:var(--grad);border-radius:99px}
 .legend{display:flex;flex-wrap:wrap;gap:8px;font-size:12px}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-inline-end:4px;vertical-align:-2px}
-.save{background:var(--ink);color:var(--bg);flex:1}
-nav{display:flex;gap:6px;margin-top:12px}nav button{flex:1}nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-inline-end:4px;vertical-align:-3px}
+.save{background:var(--grad);color:#fff;font-weight:700;flex:1}
+nav{display:flex;gap:6px;margin-top:14px}nav button{flex:1;padding:10px 4px;font-size:13px;background:#fff;box-shadow:0 3px 10px #7c3aed14}
+nav button[aria-selected=true]{background:var(--grad);color:#fff;font-weight:700}
 [hidden]{display:none!important}
-select{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:4px;font-size:16px}
 .step{border-top:1px solid var(--line);padding:8px 0;font-size:14px}
 </style>
 </head>
@@ -50,7 +58,7 @@ select{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--l
 <p id="loading"><small>טוען…</small></p>
 
 <div id="app" hidden>
-<nav><button data-tab="biz">העסקים שלי</button><button data-tab="diary">יומן</button><button data-tab="dream">המטרה שלי</button><button data-tab="friends">חברים</button></nav>
+<nav><button data-tab="biz">🏪 עסקים</button><button data-tab="diary">📅 יומן</button><button data-tab="dream">🎯 מטרה</button><button data-tab="friends">👥 חברים</button></nav>
 
 <div id="tab-biz" hidden>
 <section class="card"><b>הוספת עסק</b>
@@ -92,9 +100,8 @@ select{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--l
 
 <div id="tab-diary">
 <section class="card">
-  <div class="row"><b id="total"></b><small id="pct"></small></div>
-  <progress id="bar" max="100" value="0"></progress>
-  <small id="left"></small>
+  <div class="row"><div id="ring"><span id="pct"></span></div>
+    <div style="flex:1"><b id="total"></b><br><small id="left"></small><div class="streak" id="streak"></div></div></div>
   <label>היעד החודשי (₪)<input id="goal" type="number" inputmode="numeric" min="1"></label>
 </section>
 
@@ -138,7 +145,10 @@ function summary(){
   let days=p===cur?last-now.getDate()+(data.days[key(now)]?0:1):p>cur?last:0;
   $('total').textContent=money(sum)+' מתוך '+money(data.goal);
   $('pct').textContent=Math.round(sum/data.goal*100)+'%';
-  $('bar').value=Math.min(100,sum/data.goal*100);
+  $('ring').style.setProperty('--p',Math.min(100,sum/data.goal*100));
+  let st=0,d=new Date();if(!(data.days[key(d)]&&data.days[key(d)].amount>0))d.setDate(d.getDate()-1);
+  while(data.days[key(d)]&&data.days[key(d)].amount>0){st++;d.setDate(d.getDate()-1)}
+  $('streak').textContent=st?'🔥 '+st+' ימים ברצף':'';
   $('left').textContent=!rest?'הגעת ליעד! 🎉':days?'חסרים '+money(rest)+', בערך '+money(Math.ceil(rest/days))+' ביום עד סוף החודש':'חסרים '+money(rest);
 }
 function calendar(){
